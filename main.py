@@ -1,44 +1,45 @@
-"""Concise, Not Evasive — the README excuse, in one line.
+"""One sentence of documentation, defended as an act of brevity.
 
-The joke is a confession in two beats: the real setup instructions
-were unreproducible (a past self, an old .env, a sacred cache), so
-the README's lone claim is reframed as brevity rather than evasion.
+Nobody can follow the real setup — it needs last Tuesday's version
+of me, a .env from March, and an untouched cache — so the README
+kept only its conclusion and called that concision.
 """
 
 import os
+from pathlib import Path
 
-MAX_CHARS = 280
-
-
-def build_line():
-    # Beat one: the setup nobody could actually follow.
-    setup = (
-        'The full setup instructions were "be me last Tuesday, '
-        'keep the .env from March, and never clear the cache,"'
-    )
-    # Beat two: the straight-faced defence of the README.
-    defence = 'so "works on my machine" was me being concise, not evasive.'
-    line = f"{setup} {defence}"
-    assert 1 <= len(line) <= MAX_CHARS, len(line)
-    return line
+# The confession is assembled clause by clause: first the setup
+# nobody could reproduce, then the excuse for not printing it.
+CLAUSES = [
+    'The full setup instructions were "be me last Tuesday,',
+    "keep the .env from March, and never clear the cache,\"",
+    'so "works on my machine" was me being concise, not evasive.',
+]
+MAXIMUM = 280
 
 
-def destination():
-    # The harness names the output folder; /output is its default.
-    folder = (
-        os.getenv("MAKEFUN_OUTPUT_DIR")
-        or os.getenv("OUTPUT_DIR")
-        or "/output"
-    )
-    return os.path.join(folder, "entry.txt")
+def excuse():
+    """Join the clauses and refuse anything the gate would reject."""
+    sentence = " ".join(clause.strip() for clause in CLAUSES)
+    length = len(sentence)
+    if length == 0 or length > MAXIMUM:
+        raise ValueError(f"excuse runs {length} chars; cap is {MAXIMUM}")
+    return sentence
 
 
-def main():
-    target = destination()
-    os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
-    with open(target, "w", encoding="utf-8", newline="\n") as stream:
-        stream.write(build_line() + "\n")
+def output_path():
+    for variable in ("MAKEFUN_OUTPUT_DIR", "OUTPUT_DIR"):
+        value = os.environ.get(variable)
+        if value:
+            return Path(value) / "entry.txt"
+    return Path("/output") / "entry.txt"
+
+
+def run():
+    path = output_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(excuse() + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    run()
